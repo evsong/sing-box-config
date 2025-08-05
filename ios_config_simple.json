@@ -1,0 +1,303 @@
+{
+  "log": {
+    "level": "info"
+  },
+  "dns": {
+    "servers": [
+      {
+        "tag": "remote",
+        "address": "tls://8.8.8.8",
+        "detour": "proxy"
+      },
+      {
+        "tag": "local",
+        "address": "https://223.5.5.5/dns-query",
+        "detour": "direct"
+      },
+      {
+        "tag": "block",
+        "address": "rcode://success"
+      }
+    ],
+    "rules": [
+      {
+        "domain_keyword": ["ad", "ads", "analytics", "tracker"],
+        "server": "block"
+      },
+      {
+        "domain_suffix": [".cn", ".中国", ".公司", ".网络"],
+        "server": "local"
+      },
+      {
+        "domain": [
+          "baidu.com",
+          "qq.com",
+          "taobao.com",
+          "tmall.com",
+          "jd.com",
+          "weibo.com",
+          "bilibili.com",
+          "douyin.com",
+          "zhihu.com",
+          "163.com",
+          "126.com",
+          "aliyun.com",
+          "alipay.com"
+        ],
+        "server": "local"
+      }
+    ],
+    "strategy": "prefer_ipv4"
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "inet4_address": "172.19.0.1/30",
+      "mtu": 9000,
+      "auto_route": true,
+      "strict_route": false,
+      "stack": "system",
+      "platform": {
+        "http_proxy": {
+          "enabled": true,
+          "server": "127.0.0.1",
+          "server_port": 7890
+        }
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "proxy",
+      "type": "selector",
+      "default": "auto",
+      "outbounds": [
+        "auto",
+        "香港",
+        "日本",
+        "新加坡",
+        "美国",
+        "台湾",
+        "direct"
+      ]
+    },
+    {
+      "tag": "auto",
+      "type": "urltest",
+      "outbounds": [
+        "香港",
+        "日本",
+        "新加坡",
+        "美国",
+        "台湾"
+      ],
+      "url": "http://www.gstatic.com/generate_204",
+      "interval": "5m"
+    },
+    {
+      "tag": "direct",
+      "type": "direct"
+    },
+    {
+      "tag": "block",
+      "type": "block"
+    },
+    {
+      "tag": "dns",
+      "type": "dns"
+    },
+    {
+      "tag": "香港",
+      "type": "hysteria2",
+      "server": "v4-aws-hk.aikunapp.com",
+      "server_port": 7001,
+      "password": "c8521cbe-c85b-4d2e-a1c2-8bbb55be093e",
+      "tls": {
+        "enabled": true,
+        "insecure": true,
+        "server_name": "d1--cn-gotcha204-3.bilivideo.com"
+      }
+    },
+    {
+      "tag": "日本",
+      "type": "hysteria2",
+      "server": "v4-aws-jp.aikunapp.com",
+      "server_port": 7001,
+      "password": "c8521cbe-c85b-4d2e-a1c2-8bbb55be093e",
+      "tls": {
+        "enabled": true,
+        "insecure": true,
+        "server_name": "d1--cn-gotcha204-3.bilivideo.com"
+      }
+    },
+    {
+      "tag": "新加坡",
+      "type": "hysteria2",
+      "server": "v4-aws-sg.aikunapp.com",
+      "server_port": 7001,
+      "password": "c8521cbe-c85b-4d2e-a1c2-8bbb55be093e",
+      "tls": {
+        "enabled": true,
+        "insecure": true,
+        "server_name": "d1--cn-gotcha204-3.bilivideo.com"
+      }
+    },
+    {
+      "tag": "美国",
+      "type": "hysteria2",
+      "server": "us-pz.aikunapp.com",
+      "server_port": 5001,
+      "password": "c8521cbe-c85b-4d2e-a1c2-8bbb55be093e",
+      "tls": {
+        "enabled": true,
+        "insecure": true,
+        "server_name": "d1--cn-gotcha204-4.bilivideo.com"
+      }
+    },
+    {
+      "tag": "台湾",
+      "type": "hysteria2",
+      "server": "hinetddns1.aikunapp.com",
+      "server_port": 5001,
+      "password": "c8521cbe-c85b-4d2e-a1c2-8bbb55be093e",
+      "tls": {
+        "enabled": true,
+        "insecure": true,
+        "server_name": "xuexi.cn"
+      }
+    }
+  ],
+  "route": {
+    "auto_detect_interface": true,
+    "final": "proxy",
+    "rules": [
+      {
+        "protocol": "dns",
+        "outbound": "dns"
+      },
+      {
+        "domain_keyword": [
+          "ad",
+          "ads",
+          "analytics",
+          "tracker",
+          "umeng",
+          "monitor",
+          "telemetry",
+          "firebase",
+          "bugly",
+          "crashlytics",
+          "doubleclick"
+        ],
+        "outbound": "block"
+      },
+      {
+        "domain_suffix": [
+          ".openai.com",
+          ".chatgpt.com",
+          ".oaistatic.com",
+          ".oaiusercontent.com",
+          ".claude.ai",
+          ".anthropic.com"
+        ],
+        "outbound": "proxy"
+      },
+      {
+        "domain_suffix": [
+          ".youtube.com",
+          ".googlevideo.com",
+          ".ytimg.com",
+          ".ggpht.com",
+          ".googleapis.com",
+          ".googleusercontent.com",
+          ".google.com",
+          ".gstatic.com",
+          ".gmail.com"
+        ],
+        "outbound": "proxy"
+      },
+      {
+        "domain_suffix": [
+          ".github.com",
+          ".githubusercontent.com",
+          ".githubassets.com",
+          ".twitter.com",
+          ".twimg.com",
+          ".t.co",
+          ".telegram.org",
+          ".telegram.me",
+          ".t.me",
+          ".netflix.com",
+          ".nflxvideo.net",
+          ".nflximg.net",
+          ".facebook.com",
+          ".fbcdn.net",
+          ".instagram.com",
+          ".whatsapp.com"
+        ],
+        "outbound": "proxy"
+      },
+      {
+        "domain_suffix": [
+          ".cn",
+          ".中国",
+          ".公司",
+          ".网络",
+          ".baidu.com",
+          ".bdimg.com",
+          ".bdstatic.com",
+          ".qq.com",
+          ".qpic.cn",
+          ".taobao.com",
+          ".tmall.com",
+          ".alicdn.com",
+          ".alipay.com",
+          ".aliyun.com",
+          ".jd.com",
+          ".360buyimg.com",
+          ".weibo.com",
+          ".sinaimg.cn",
+          ".sina.com.cn",
+          ".bilibili.com",
+          ".bilivideo.com",
+          ".hdslb.com",
+          ".douyin.com",
+          ".douyincdn.com",
+          ".zhihu.com",
+          ".zhimg.com",
+          ".163.com",
+          ".126.net",
+          ".netease.com",
+          ".mi.com",
+          ".xiaomi.com"
+        ],
+        "outbound": "direct"
+      },
+      {
+        "ip_cidr": [
+          "192.168.0.0/16",
+          "10.0.0.0/8",
+          "172.16.0.0/12",
+          "127.0.0.0/8",
+          "224.0.0.0/4",
+          "240.0.0.0/4"
+        ],
+        "outbound": "direct"
+      },
+      {
+        "wifi_ssid": [
+          "DIRECT-",
+          "iPhone",
+          "iPad"
+        ],
+        "outbound": "direct"
+      }
+    ]
+  },
+  "experimental": {
+    "clash_api": {
+      "external_controller": "127.0.0.1:9090",
+      "secret": ""
+    }
+  }
+}

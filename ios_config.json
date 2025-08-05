@@ -1,0 +1,293 @@
+{
+  "log": {
+    "level": "info",
+    "timestamp": true
+  },
+  "dns": {
+    "servers": [
+      {
+        "tag": "remote",
+        "address": "tls://8.8.8.8",
+        "detour": "proxy"
+      },
+      {
+        "tag": "local",
+        "address": "https://223.5.5.5/dns-query",
+        "detour": "direct"
+      },
+      {
+        "tag": "block",
+        "address": "rcode://success"
+      }
+    ],
+    "rules": [
+      {
+        "geosite": ["category-ads-all"],
+        "server": "block"
+      },
+      {
+        "geosite": ["cn", "private"],
+        "server": "local"
+      },
+      {
+        "clash_mode": "direct",
+        "server": "local"
+      },
+      {
+        "clash_mode": "global",
+        "server": "remote"
+      }
+    ],
+    "strategy": "prefer_ipv4",
+    "disable_cache": false,
+    "disable_expire": false
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "inet4_address": "172.19.0.1/30",
+      "inet6_address": "fdfe:dcba:9876::1/126",
+      "mtu": 9000,
+      "auto_route": true,
+      "strict_route": false,
+      "stack": "system",
+      "platform": {
+        "http_proxy": {
+          "enabled": true,
+          "server": "127.0.0.1",
+          "server_port": 7890
+        }
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "proxy",
+      "type": "selector",
+      "default": "auto",
+      "outbounds": [
+        "auto",
+        "香港节点",
+        "日本节点",
+        "新加坡节点",
+        "美国节点",
+        "台湾节点",
+        "direct"
+      ]
+    },
+    {
+      "tag": "auto",
+      "type": "urltest",
+      "outbounds": [
+        "香港节点",
+        "日本节点",
+        "新加坡节点",
+        "美国节点",
+        "台湾节点"
+      ],
+      "url": "http://www.gstatic.com/generate_204",
+      "interval": "5m",
+      "tolerance": 50
+    },
+    {
+      "tag": "OpenAI",
+      "type": "selector",
+      "default": "美国节点",
+      "outbounds": [
+        "美国节点",
+        "proxy"
+      ]
+    },
+    {
+      "tag": "Netflix",
+      "type": "selector",
+      "default": "proxy",
+      "outbounds": [
+        "proxy",
+        "香港节点",
+        "日本节点",
+        "新加坡节点",
+        "美国节点",
+        "台湾节点"
+      ]
+    },
+    {
+      "tag": "Telegram",
+      "type": "selector",
+      "default": "proxy",
+      "outbounds": [
+        "proxy",
+        "香港节点",
+        "新加坡节点"
+      ]
+    },
+    {
+      "tag": "Apple",
+      "type": "selector",
+      "default": "direct",
+      "outbounds": [
+        "direct",
+        "proxy"
+      ]
+    },
+    {
+      "tag": "Microsoft",
+      "type": "selector",
+      "default": "direct",
+      "outbounds": [
+        "direct",
+        "proxy"
+      ]
+    },
+    {
+      "tag": "direct",
+      "type": "direct"
+    },
+    {
+      "tag": "block",
+      "type": "block"
+    },
+    {
+      "tag": "dns",
+      "type": "dns"
+    },
+    {
+      "tag": "香港节点",
+      "type": "hysteria2",
+      "server": "v4-aws-hk.aikunapp.com",
+      "server_port": 7001,
+      "password": "c8521cbe-c85b-4d2e-a1c2-8bbb55be093e",
+      "tls": {
+        "enabled": true,
+        "insecure": true,
+        "server_name": "d1--cn-gotcha204-3.bilivideo.com"
+      }
+    },
+    {
+      "tag": "日本节点",
+      "type": "hysteria2",
+      "server": "v4-aws-jp.aikunapp.com",
+      "server_port": 7001,
+      "password": "c8521cbe-c85b-4d2e-a1c2-8bbb55be093e",
+      "tls": {
+        "enabled": true,
+        "insecure": true,
+        "server_name": "d1--cn-gotcha204-3.bilivideo.com"
+      }
+    },
+    {
+      "tag": "新加坡节点",
+      "type": "hysteria2",
+      "server": "v4-aws-sg.aikunapp.com",
+      "server_port": 7001,
+      "password": "c8521cbe-c85b-4d2e-a1c2-8bbb55be093e",
+      "tls": {
+        "enabled": true,
+        "insecure": true,
+        "server_name": "d1--cn-gotcha204-3.bilivideo.com"
+      }
+    },
+    {
+      "tag": "美国节点",
+      "type": "hysteria2",
+      "server": "us-pz.aikunapp.com",
+      "server_port": 5001,
+      "password": "c8521cbe-c85b-4d2e-a1c2-8bbb55be093e",
+      "tls": {
+        "enabled": true,
+        "insecure": true,
+        "server_name": "d1--cn-gotcha204-4.bilivideo.com"
+      }
+    },
+    {
+      "tag": "台湾节点",
+      "type": "hysteria2",
+      "server": "hinetddns1.aikunapp.com",
+      "server_port": 5001,
+      "password": "c8521cbe-c85b-4d2e-a1c2-8bbb55be093e",
+      "tls": {
+        "enabled": true,
+        "insecure": true,
+        "server_name": "xuexi.cn"
+      }
+    }
+  ],
+  "route": {
+    "geoip": {
+      "download_url": "https://github.com/lyc8503/sing-box-rules/releases/latest/download/geoip.db",
+      "download_detour": "direct"
+    },
+    "geosite": {
+      "download_url": "https://github.com/lyc8503/sing-box-rules/releases/latest/download/geosite.db",
+      "download_detour": "direct"
+    },
+    "auto_detect_interface": true,
+    "final": "proxy",
+    "rules": [
+      {
+        "protocol": "dns",
+        "outbound": "dns"
+      },
+      {
+        "port": 53,
+        "outbound": "dns"
+      },
+      {
+        "geosite": ["category-ads-all"],
+        "outbound": "block"
+      },
+      {
+        "clash_mode": "direct",
+        "outbound": "direct"
+      },
+      {
+        "clash_mode": "global",
+        "outbound": "proxy"
+      },
+      {
+        "geosite": ["openai"],
+        "outbound": "OpenAI"
+      },
+      {
+        "geosite": ["netflix"],
+        "outbound": "Netflix"
+      },
+      {
+        "geosite": ["telegram"],
+        "outbound": "Telegram"
+      },
+      {
+        "geosite": ["apple", "apple-cn", "apple-update"],
+        "outbound": "Apple"
+      },
+      {
+        "geosite": ["microsoft", "microsoft-cn"],
+        "outbound": "Microsoft"
+      },
+      {
+        "geosite": ["youtube", "google", "github"],
+        "outbound": "proxy"
+      },
+      {
+        "geosite": ["cn", "private"],
+        "outbound": "direct"
+      },
+      {
+        "geoip": ["cn", "private"],
+        "outbound": "direct"
+      },
+      {
+        "geosite": ["geolocation-!cn"],
+        "outbound": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "clash_api": {
+      "external_controller": "127.0.0.1:9090",
+      "external_ui": "ui",
+      "secret": "",
+      "direct_io": true
+    }
+  }
+}
